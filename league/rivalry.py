@@ -44,8 +44,10 @@ def nemeses(table, by_id):
             continue
         worst = min(opp, key=lambda o: (o[1]['pct'], -o[1]['n'], by_id[o[0]].name.lower()))
         best = max(opp, key=lambda o: (o[1]['pct'], o[1]['n'], by_id[o[0]].name.lower()))
+        # con un solo avversario la soglia del 50% evita lo stesso nome in entrambe le colonne
+        single = len(opp) == 1
         out.append({'player': p,
-                    'nemesis': (by_id[worst[0]], worst[1]) if worst[1]['pct'] < 50 else None,
-                    'prey': (by_id[best[0]], best[1]) if best[1]['pct'] > 50 else None})
+                    'nemesis': (by_id[worst[0]], worst[1]) if not single or worst[1]['pct'] < 50 else None,
+                    'prey': (by_id[best[0]], best[1]) if not single or best[1]['pct'] > 50 else None})
     out.sort(key=lambda r: r['player'].name.lower())
     return [r for r in out if r['nemesis'] or r['prey']]

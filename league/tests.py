@@ -224,6 +224,18 @@ class RivalryTests(TestCase):
         self.assertIsNone(res['A']['prey'])
         self.assertEqual(res['B']['prey'][0], self.a)
 
+    def test_nemesis_and_prey_shown_for_unbeaten_player(self):
+        from .rivalry import nemeses, rivalries
+        by_id = {p.id: p for p in Player.objects.all()}
+        for _ in range(3):
+            _play('1v1', [self.a], [self.b], 2, 0)
+        for _ in range(2):
+            _play('1v1', [self.a], [self.c], 2, 0)
+        _play('1v1', [self.a], [self.c], 1, 1)
+        res = {n['player'].name: n for n in nemeses(rivalries(), by_id)}
+        self.assertEqual(res['A']['nemesis'][0], self.c)  # peggiore dei due, anche se in positivo
+        self.assertEqual(res['A']['prey'][0], self.b)
+
     def test_pages(self):
         _play('1v1', [self.a], [self.b], 2, 1)
         for url in ('/rivalita/', f'/rivalita/?a={self.a.id}&b={self.b.id}', f'/rivalita/?a={self.b.id}&b={self.a.id}',
