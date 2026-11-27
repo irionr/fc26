@@ -45,6 +45,21 @@
   {% endif %}
 </div>
 
+{% if solo %}
+<div class="card">
+  <h2>Tutte le sfide di {% player_name solo %}</h2>
+  <table class="sortable">
+    <tr><th>Avversario</th><th class="num">Scontri</th><th class="num">Bilancio</th><th class="num">Gol</th><th class="num">% punti</th></tr>
+    {% for r in solo_rows %}
+    <tr><td><a href="?a={{ solo.id }}&b={{ r.opp.id }}">{{ r.opp.name }}</a></td><td class="num">{{ r.rec.n }}</td>
+      <td class="num"><span class="win">{{ r.rec.w }}</span> · <span class="draw">{{ r.rec.d }}</span> · <span class="loss">{{ r.rec.l }}</span></td>
+      <td class="num">{{ r.rec.gf }}-{{ r.rec.ga }}</td><td class="num">{{ r.rec.pct }}%</td></tr>
+    {% empty %}<tr><td colspan="5">{{ solo.name }} non ha ancora affrontato nessuno.</td></tr>{% endfor %}
+  </table>
+  <p class="muted">Bilancio dal punto di vista di {{ solo.name }}: vittorie · pareggi · sconfitte.</p>
+</div>
+{% endif %}
+
 {% if nemeses %}
 <div class="card">
   <h2>Bestie nere e vittime</h2>

@@ -236,6 +236,15 @@ class RivalryTests(TestCase):
         self.assertEqual(res['A']['nemesis'][0], self.c)  # peggiore dei due, anche se in positivo
         self.assertEqual(res['A']['prey'][0], self.b)
 
+    def test_single_player_lists_all_opponents(self):
+        _play('1v1', [self.a], [self.b], 2, 1)
+        _play('1v1', [self.a], [self.c], 0, 1)
+        for param in (f'a={self.a.id}', f'b={self.a.id}'):
+            html = self.client.get(f'/rivalita/?{param}').content.decode()
+            self.assertIn('Tutte le sfide di', html)
+            self.assertIn(f'?a={self.a.id}&b={self.b.id}', html)
+            self.assertIn(f'?a={self.a.id}&b={self.c.id}', html)
+
     def test_pages(self):
         _play('1v1', [self.a], [self.b], 2, 1)
         for url in ('/rivalita/', f'/rivalita/?a={self.a.id}&b={self.b.id}', f'/rivalita/?a={self.b.id}&b={self.a.id}',

@@ -35,6 +35,13 @@ def rivalry_list(table, by_id):
     return rows
 
 
+def player_rivalries(table, by_id, pid):
+    """Le sfide di un giocatore contro ogni avversario affrontato, le più giocate per prime."""
+    rows = [{'opp': by_id[y], 'rec': r} for (x, y), r in table.items() if x == pid and y in by_id]
+    rows.sort(key=lambda r: (-r['rec']['n'], r['opp'].name.lower()))
+    return rows
+
+
 def nemeses(table, by_id):
     """Per ogni giocatore: bestia nera (chi lo batte di più) e vittima preferita, con almeno MIN_H2H scontri."""
     out = []

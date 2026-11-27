@@ -6,7 +6,7 @@ from .awards import awards, player_table
 from .badges import MIN_GAMES, badges
 from .forms import MatchForm, PlayerForm, ResultForm
 from .models import Match, Player
-from .rivalry import nemeses, rivalries, rivalry_list
+from .rivalry import nemeses, player_rivalries, rivalries, rivalry_list
 
 
 def standings():
@@ -225,8 +225,10 @@ def rivalry(request):
     detail = None
     if a and b and a != b:
         detail = {'a': a, 'b': b, 'rec': table.get((a.id, b.id))}
+    solo = a if (a and not b) else (b if (b and not a) else None)
     return render(request, 'league/rivalry.html', {
         'players': all_players, 'a': a, 'b': b, 'detail': detail,
+        'solo': solo, 'solo_rows': player_rivalries(table, by_id, solo.id) if solo else None,
         'rivalries': rivalry_list(table, by_id), 'nemeses': nemeses(table, by_id)})
 
 
