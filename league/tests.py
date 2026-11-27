@@ -275,6 +275,45 @@ class AwardTests(TestCase):
         self.assertEqual(t['Cappotto']['detail'], '5-0 contro B')
         self.assertIn('😱', self.client.get('/').content.decode())
 
+    def test_player_of_the_week(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        a, b, c = (Player.objects.create(name=n) for n in 'ABC')
+        old = timezone.now() - timedelta(days=10)
+        for _ in range(5):  # fuori dalla settimana: non conta
+            m = _play('1v1', [c], [b], 5, 0)
+            Match.objects.filter(pk=m.pk).update(scheduled_at=old)
+        _play('1v1', [a], [b], 2, 0)
+        _play('1v1', [a], [b], 1, 0)
+        _play('1v1', [c], [b], 1, 0)  # una sola partita: non basta
+        t = self.titles()['Giocatore della settimana']
+        self.assertEqual([p.name for p in t['holders']], ['A'])
+        self.assertEqual(t['detail'], '100% di punti, scarto reti +3 in 2 partite')
+
+    def test_no_player_of_the_week_when_quiet(self):
+        a, b = Player.objects.create(name='A'), Player.objects.create(name='B')
+        _play('1v1', [a], [b], 2, 0)
+        self.assertNotIn('Giocatore della settimana', self.titles())
+
+    def test_golden_pair_and_cynic(self):
+        a, b, c, d = (Player.objects.create(name=n) for n in 'ABCD')
+        for _ in range(3):
+            _play('2v2', [a, b], [c, d], 1, 0)
+        t = self.titles()
+        self.assertEqual({p.name for p in t["Coppia d'oro"]['holders']}, {'A', 'B'})
+        self.assertEqual(t["Coppia d'oro"]['detail'], '100% di punti in 3 partite')
+        self.assertEqual({p.name for p in t['Il Cinico']['holders']}, {'A', 'B'})
+        self.assertEqual(t['Il Cinico']['detail'], '3 vittorie per 1 gol')
+
+    def test_golden_pair_ignores_1v1_and_few_games(self):
+        a, b = Player.objects.create(name='A'), Player.objects.create(name='B')
+        for _ in range(3):
+            _play('1v1', [a], [b], 3, 0)
+        _play('2v2', [a, b], [Player.objects.create(name='C'), Player.objects.create(name='D')], 3, 0)
+        t = self.titles()
+        self.assertNotIn("Coppia d'oro", t)
+        self.assertNotIn('Il Cinico', t)
+
     def test_streak_broken_by_draw(self):
         a, b = Player.objects.create(name='A'), Player.objects.create(name='B')
         for s in (2, 2, 2, 1):
