@@ -135,9 +135,10 @@ def _longest(res, kind):
 def player_table():
     """Una riga per giocatore con almeno una partita: medie gol, serie in corso e record di serie.
 
-    best_gf / best_ga marcano i titolari di Cannoniere / Muro (solo chi ha MIN_GAMES partite)."""
+    best_gf / best_ga marcano i titolari di Cannoniere / Muro (solo chi ha MIN_GAMES partite),
+    best_narrow quello del Cinico (vittorie di misura, almeno MIN_NARROW)."""
     players = {p.id: p for p in Player.objects.all()}
-    st = {pid: {'gf': 0, 'ga': 0, 'res': []} for pid in players}
+    st = {pid: {'gf': 0, 'ga': 0, 'narrow': 0, 'res': []} for pid in players}
     matches = (Match.objects.filter(played=True).order_by('scheduled_at', 'id')
                .prefetch_related('team1', 'team2'))
     for m in matches:
@@ -146,6 +147,7 @@ def player_table():
                 s = st[p.id]
                 s['gf'] += gf
                 s['ga'] += ga
+                s['narrow'] += gf - ga == 1
                 s['res'].append('w' if gf > ga else ('l' if gf < ga else 'd'))
 
     rows = []
@@ -158,7 +160,7 @@ def player_table():
             if r != last:
                 break
             streak += 1
-        rows.append({'player': players[pid], 'games': n, 'gf_pm': s['gf'] / n, 'ga_pm': s['ga'] / n,
+        rows.append({'player': players[pid], 'games': n, 'gf_pm': s['gf'] / n, 'ga_pm': s['ga'] / n, 'narrow': s['narrow'],
                      'streak_kind': last if last != 'd' else None, 'streak': streak if last != 'd' else 0,
                      'best_win': _longest(s['res'], 'w'), 'best_loss': _longest(s['res'], 'l')})
     regulars = [r for r in rows if r['games'] >= MIN_GAMES]
@@ -168,5 +170,8 @@ def player_table():
         for r in regulars:
             r['best_gf'] = round(r['gf_pm'], 6) == top_gf
             r['best_ga'] = round(r['ga_pm'], 6) == top_ga
+    cynics = [r['narrow'] for r in rows if r['narrow'] >= MIN_NARROW]
+    for r in rows:
+        r['best_narrow'] = bool(cynics) and r['narrow'] == max(cynics)
     rows.sort(key=lambda r: (-r['games'], r['player'].name.lower()))
     return rows

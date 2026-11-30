@@ -37,7 +37,7 @@ class BadgeTests(TestCase):
             m.team1.set([a]); m.team2.set([b])
         m2 = Match.objects.create(mode='1v1')
         m2.team1.set([a]); m2.team2.set([b])
-        for url in ['/', '/punti/', '/partite/', '/coppie/', '/giocatori/', '/partite/nuova/', f'/partite/{m2.id}/risultato/']:
+        for url in ['/', '/elo/', '/punti/', '/partite/', '/coppie/', '/giocatori/', '/partite/nuova/', f'/partite/{m2.id}/risultato/']:
             r = self.client.get(url)
             self.assertEqual(r.status_code, 200, url)
         html = self.client.get('/').content.decode()
@@ -54,7 +54,7 @@ class DonkeyTests(TestCase):
         from .views import standings
         rows = {r['player'].name: r.get('donkey') for r in standings()}
         self.assertEqual(rows, {'A': None, 'B': True, 'C': None})  # C non ha giocato
-        self.assertIn('🫏', self.client.get('/').content.decode())
+        self.assertIn('🫏', self.client.get('/elo/').content.decode())
 
     def test_no_donkey_when_all_equal(self):
         a, b = Player.objects.create(name='A'), Player.objects.create(name='B')
@@ -106,13 +106,13 @@ class EloTests(TestCase):
         self.assertAlmostEqual(r['A'] + r['C'], 2400)
 
     def test_elo_empty(self):
-        self.assertEqual(self.client.get('/').status_code, 200)
+        self.assertEqual(self.client.get('/elo/').status_code, 200)
 
-    def test_home_is_elo_and_points_moved(self):
+    def test_elo_tab_and_points_moved(self):
         a, b = Player.objects.create(name='A'), Player.objects.create(name='B')
         m = Match.objects.create(mode='1v1', played=True, score1=2, score2=0)
         m.team1.set([a]); m.team2.set([b])
-        self.assertIn('Classifica Elo', self.client.get('/').content.decode())
+        self.assertIn('Classifica Elo', self.client.get('/elo/').content.decode())
         self.assertIn('Classifica a punti', self.client.get('/punti/').content.decode())
 
 
@@ -124,7 +124,7 @@ class EloStakeTests(TestCase):
         m.team1.set([a]); m.team2.set([b])
         (m,) = with_elo(Match.objects.all())
         self.assertEqual(m.elo, {'t1': (16, 0, -16), 't2': (16, 0, -16)})
-        html = self.client.get('/').content.decode()
+        html = self.client.get('/elo/').content.decode()
         self.assertIn('vittoria', html)
         m.score1, m.score2, m.played = 2, 0, True
         m.save()
@@ -180,7 +180,7 @@ class EloByModeTests(TestCase):
         _play('1v1', [a], [b], 1, 0)
         r = elo_ratings()[0]
         self.assertIsNone(r['elo_2v2'])
-        self.assertEqual(self.client.get('/').status_code, 200)
+        self.assertEqual(self.client.get('/elo/').status_code, 200)
 
     def test_pair_elo(self):
         from .views import ELO_K, ELO_START, pair_standings
@@ -338,4 +338,5 @@ class PlayerTableTests(TestCase):
         self.assertEqual((rows['A']['streak_kind'], rows['A']['streak'], rows['A']['best_win']), ('w', 3, 3))
         self.assertEqual((rows['B']['streak_kind'], rows['B']['streak'], rows['B']['best_loss']), ('l', 3, 3))
         self.assertTrue(rows['A']['best_gf'] and rows['A']['best_ga'])
-        self.assertIn('Gol fatti / partita', self.client.get('/').content.decode())
+        self.assertEqual((rows['A']['narrow'], rows['A']['best_narrow']), (1, False))  # sotto MIN_NARROW
+        self.assertIn('title="Gol fatti a partita">Cannoniere', self.client.get('/').content.decode())

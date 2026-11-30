@@ -11,7 +11,8 @@
 <body>
 <header><a href="{% url 'home' %}" class="brand"><img src="{% static 'league/logo.png' %}" alt="FC 2026 Lega LAN Italia"></a></header>
 <nav>{% with u=request.resolver_match.url_name %}
-  <a href="{% url 'home' %}"{% if u == 'home' %} class="active"{% endif %}>🏆 Classifica</a>
+  <a href="{% url 'home' %}"{% if u == 'home' %} class="active"{% endif %}>🏅 Premi</a>
+  <a href="{% url 'elo' %}"{% if u == 'elo' %} class="active"{% endif %}>🏆 Classifica Elo</a>
   <a href="{% url 'points' %}"{% if u == 'points' %} class="active"{% endif %}>Punti</a>
   <a href="{% url 'trend' %}"{% if u == 'trend' %} class="active"{% endif %}>Andamento</a>
   <a href="{% url 'pairs' %}"{% if u == 'pairs' %} class="active"{% endif %}>Coppie</a>
