@@ -83,6 +83,7 @@ ul.errorlist { color: var(--danger); padding-left: 1rem; }
 .msg.error { background: #7f1d1d; border-color: #991b1b; }
 .badge { background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: .1rem .45rem; font-size: .75rem; font-weight: 700; color: var(--blue); }
 .win { color: var(--accent); font-weight: 700; }
+.me { color: var(--gold); background: rgba(251, 191, 36, .15); border-radius: 4px; padding: .05rem .35rem; }
 .loss { color: var(--danger); }
 .draw { color: var(--gold); }
 
