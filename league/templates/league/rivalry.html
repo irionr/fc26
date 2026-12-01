@@ -58,6 +58,21 @@
   </table>
   <p class="muted">Bilancio dal punto di vista di {{ solo.name }}: vittorie · pareggi · sconfitte.</p>
 </div>
+
+<div class="card">
+  <h2>Ultime partite di {% player_name solo %}</h2>
+  <table>
+    <tr><th>Data</th><th></th><th>Squadra 1</th><th class="num">Risultato</th><th>Squadra 2</th><th class="num">Esito</th></tr>
+    {% for g in solo_last %}
+    <tr><td>{{ g.m.scheduled_at|date:"d/m H:i" }}</td><td><span class="badge">{{ g.m.mode }}</span></td>
+      <td>{% for p in g.m.team1.all %}{{ p.name }}{% if not forloop.last %} + {% endif %}{% endfor %}</td>
+      <td class="score">{{ g.m.score1 }} - {{ g.m.score2 }}</td>
+      <td>{% for p in g.m.team2.all %}{{ p.name }}{% if not forloop.last %} + {% endif %}{% endfor %}</td>
+      <td class="num"><span class="res {{ g.res }}">{% if g.res == 'w' %}V{% elif g.res == 'd' %}P{% else %}S{% endif %}</span></td></tr>
+    {% empty %}<tr><td colspan="6">{{ solo.name }} non ha ancora giocato.</td></tr>{% endfor %}
+  </table>
+  <p class="muted">Ultime {{ solo_last|length }} partite giocate (1v1 e 2v2), dalla più recente.</p>
+</div>
 {% endif %}
 
 {% if nemeses %}

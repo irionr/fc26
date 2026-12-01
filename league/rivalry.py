@@ -1,3 +1,5 @@
+from django.db.models import Q
+
 from .models import Match
 
 MIN_H2H = 3  # scontri diretti minimi per eleggere una bestia nera / vittima
@@ -24,7 +26,7 @@ def rivalries():
                     r['games'].append({'date': m.scheduled_at, 'mode': m.mode, 'gf': gf, 'ga': ga, 'res': res})
     for r in table.values():
         r['pct'] = round(100 * (3 * r['w'] + r['d']) / (3 * r['n']))
-        r['last'] = r['games'][::-1][:5]
+        r['last'] = r['games'][::-1][:10]
     return table
 
 
@@ -40,6 +42,18 @@ def player_rivalries(table, by_id, pid):
     rows = [{'opp': by_id[y], 'rec': r} for (x, y), r in table.items() if x == pid and y in by_id]
     rows.sort(key=lambda r: (-r['rec']['n'], r['opp'].name.lower()))
     return rows
+
+
+def player_last_matches(pid, n=10):
+    """Le ultime n partite giocate da un giocatore, dalla più recente, con esito dal suo punto di vista."""
+    qs = (Match.objects.filter(played=True).filter(Q(team1=pid) | Q(team2=pid)).distinct()
+          .prefetch_related('team1', 'team2')[:n])
+    out = []
+    for m in qs:
+        mine, gf, ga = (m.team1.all(), m.score1, m.score2) if any(p.id == pid for p in m.team1.all()) \
+            else (m.team2.all(), m.score2, m.score1)
+        out.append({'m': m, 'gf': gf, 'ga': ga, 'res': 'w' if gf > ga else ('l' if gf < ga else 'd')})
+    return out
 
 
 def nemeses(table, by_id):

@@ -6,7 +6,7 @@ from .awards import MIN_NARROW, awards, player_table
 from .badges import MIN_GAMES, badges
 from .forms import MatchForm, PlayerForm, ResultForm
 from .models import Match, Player
-from .rivalry import nemeses, player_rivalries, rivalries, rivalry_list
+from .rivalry import nemeses, player_last_matches, player_rivalries, rivalries, rivalry_list
 
 
 def standings():
@@ -234,6 +234,7 @@ def rivalry(request):
     return render(request, 'league/rivalry.html', {
         'players': all_players, 'a': a, 'b': b, 'detail': detail,
         'solo': solo, 'solo_rows': player_rivalries(table, by_id, solo.id) if solo else None,
+        'solo_last': player_last_matches(solo.id) if solo else None,
         'rivalries': rivalry_list(table, by_id), 'nemeses': nemeses(table, by_id)})
 
 
