@@ -339,4 +339,6 @@ class PlayerTableTests(TestCase):
         self.assertEqual((rows['B']['streak_kind'], rows['B']['streak'], rows['B']['best_loss']), ('l', 3, 3))
         self.assertTrue(rows['A']['best_gf'] and rows['A']['best_ga'])
         self.assertEqual((rows['A']['narrow'], rows['A']['best_narrow']), (1, False))  # sotto MIN_NARROW
+        self.assertEqual((rows['A']['wk_n'], rows['A']['wk_pct'], rows['A']['wk_gd']), (5, 80, 8))
+        self.assertTrue(rows['A']['best_week'] and not rows['B']['best_week'])
         self.assertIn('title="Gol fatti a partita">Cannoniere', self.client.get('/').content.decode())

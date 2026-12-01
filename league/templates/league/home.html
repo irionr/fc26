@@ -22,14 +22,15 @@
 {% if player_table %}
 <div class="card">
   <h2>Premi del momento: tutti i giocatori</h2>
-  <p class="muted">Gol a partita, serie in corso e record di serie di ognuno. 💣, 🧱 e 🧊 marcano chi detiene Cannoniere, Muro (servono almeno {{ min_games }} partite) e Cinico (almeno {{ min_narrow }} vittorie di misura).</p>
+  <p class="muted">Gol a partita, serie in corso e record di serie di ognuno. 💣, 🧱, 🧊 e 🏅 marcano chi detiene Cannoniere, Muro (servono almeno {{ min_games }} partite), Cinico (almeno {{ min_narrow }} vittorie di misura) e Giocatore della settimana (almeno {{ week_min_games }} partite). Settimana: % di punti, partite e scarto reti degli ultimi {{ week_days }} giorni.</p>
   <table class="sortable">
-    <tr><th>Giocatore</th><th class="num" title="Partite giocate">G</th><th class="num" title="Gol fatti a partita">Cannoniere</th><th class="num" title="Gol subiti a partita">Muro</th><th class="num" title="Vittorie per un solo gol">Cinico</th><th class="num" title="Serie in corso">Serie</th><th class="num" title="Più vittorie consecutive di sempre">Record 🚀</th><th class="num" title="Più sconfitte consecutive di sempre">Record 🪦</th></tr>
+    <tr><th>Giocatore</th><th class="num" title="Partite giocate">G</th><th class="num" title="Gol fatti a partita">Cannoniere</th><th class="num" title="Gol subiti a partita">Muro</th><th class="num" title="Vittorie per un solo gol">Cinico</th><th class="num" title="% di punti, partite e scarto reti negli ultimi {{ week_days }} giorni fino all'ultima partita">Settimana</th><th class="num" title="Serie in corso">Serie</th><th class="num" title="Più vittorie consecutive di sempre">Record 🚀</th><th class="num" title="Più sconfitte consecutive di sempre">Record 🪦</th></tr>
     {% for r in player_table %}
     <tr><td>{% player_name r.player %}</td><td class="num">{{ r.games }}</td>
       <td class="num">{% if r.best_gf %}💣 {% endif %}{{ r.gf_pm|floatformat:2 }}</td>
       <td class="num">{% if r.best_ga %}🧱 {% endif %}{{ r.ga_pm|floatformat:2 }}</td>
       <td class="num">{% if r.best_narrow %}🧊 {% endif %}{{ r.narrow }}</td>
+      <td class="num" data-sort="{% if r.wk_n %}{{ r.wk_pct }}{% else %}-1{% endif %}">{% if r.wk_n %}{% if r.best_week %}🏅 {% endif %}{{ r.wk_pct }}% <small class="muted">{{ r.wk_n }} G, {{ r.wk_gd|stringformat:"+d" }}</small>{% else %}<span class="muted">–</span>{% endif %}</td>
       <td class="num" data-sort="{% if r.streak_kind == 'w' %}{{ r.streak }}{% elif r.streak_kind == 'l' %}-{{ r.streak }}{% else %}0{% endif %}">{% if r.streak_kind == 'w' %}<span class="win">🚀 {{ r.streak }} V</span>{% elif r.streak_kind == 'l' %}<span class="loss">🪦 {{ r.streak }} S</span>{% else %}<span class="muted">–</span>{% endif %}</td>
       <td class="num">{{ r.best_win }}</td><td class="num">{{ r.best_loss }}</td></tr>
     {% endfor %}

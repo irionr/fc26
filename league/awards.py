@@ -136,9 +136,12 @@ def player_table():
     """Una riga per giocatore con almeno una partita: medie gol, serie in corso e record di serie.
 
     best_gf / best_ga marcano i titolari di Cannoniere / Muro (solo chi ha MIN_GAMES partite),
-    best_narrow quello del Cinico (vittorie di misura, almeno MIN_NARROW)."""
+    best_narrow quello del Cinico (vittorie di misura, almeno MIN_NARROW), best_week quello del
+    Giocatore della settimana (wk_n partite, wk_pct % di punti e wk_gd scarto reti negli ultimi WEEK_DAYS giorni)."""
     players = {p.id: p for p in Player.objects.all()}
-    st = {pid: {'gf': 0, 'ga': 0, 'narrow': 0, 'res': []} for pid in players}
+    st = {pid: {'gf': 0, 'ga': 0, 'narrow': 0, 'res': [], 'wk': [0, 0, 0]} for pid in players}
+    last_played = Match.objects.filter(played=True).aggregate(Max('scheduled_at'))['scheduled_at__max']
+    since = last_played - timedelta(days=WEEK_DAYS) if last_played else None
     matches = (Match.objects.filter(played=True).order_by('scheduled_at', 'id')
                .prefetch_related('team1', 'team2'))
     for m in matches:
@@ -149,6 +152,10 @@ def player_table():
                 s['ga'] += ga
                 s['narrow'] += gf - ga == 1
                 s['res'].append('w' if gf > ga else ('l' if gf < ga else 'd'))
+                if m.scheduled_at >= since:
+                    s['wk'][0] += 1
+                    s['wk'][1] += m.points_per_winner if gf > ga else (1 if gf == ga else 0)
+                    s['wk'][2] += gf - ga
 
     rows = []
     for pid, s in st.items():
@@ -162,7 +169,11 @@ def player_table():
             streak += 1
         rows.append({'player': players[pid], 'games': n, 'gf_pm': s['gf'] / n, 'ga_pm': s['ga'] / n, 'narrow': s['narrow'],
                      'streak_kind': last if last != 'd' else None, 'streak': streak if last != 'd' else 0,
-                     'best_win': _longest(s['res'], 'w'), 'best_loss': _longest(s['res'], 'l')})
+                     'best_win': _longest(s['res'], 'w'), 'best_loss': _longest(s['res'], 'l'),
+                     'wk_n': s['wk'][0], 'wk_gd': s['wk'][2],
+                     'wk_pct': round(100 * s['wk'][1] / (3 * s['wk'][0])) if s['wk'][0] else None,
+                     'wk_score': (round(s['wk'][1] / (3 * s['wk'][0]), 6), round(s['wk'][2] / s['wk'][0], 6))
+                     if s['wk'][0] >= WEEK_MIN_GAMES else None})
     regulars = [r for r in rows if r['games'] >= MIN_GAMES]
     if regulars:
         top_gf = max(round(r['gf_pm'], 6) for r in regulars)
@@ -173,5 +184,8 @@ def player_table():
     cynics = [r['narrow'] for r in rows if r['narrow'] >= MIN_NARROW]
     for r in rows:
         r['best_narrow'] = bool(cynics) and r['narrow'] == max(cynics)
+    week = [r['wk_score'] for r in rows if r['wk_score']]
+    for r in rows:
+        r['best_week'] = bool(week) and r['wk_score'] == max(week)
     rows.sort(key=lambda r: (-r['games'], r['player'].name.lower()))
     return rows

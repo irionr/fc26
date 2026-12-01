@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .awards import MIN_NARROW, awards, player_table
+from .awards import MIN_NARROW, WEEK_DAYS, WEEK_MIN_GAMES, awards, player_table
 from .badges import MIN_GAMES, badges
 from .forms import MatchForm, PlayerForm, ResultForm
 from .models import Match, Player
@@ -214,7 +214,8 @@ def points(request):
 
 def home(request):
     return render(request, 'league/home.html', {
-        'awards': awards(), 'player_table': player_table(), 'min_games': MIN_GAMES, 'min_narrow': MIN_NARROW})
+        'awards': awards(), 'player_table': player_table(), 'min_games': MIN_GAMES, 'min_narrow': MIN_NARROW,
+        'week_days': WEEK_DAYS, 'week_min_games': WEEK_MIN_GAMES})
 
 
 def elo(request):
